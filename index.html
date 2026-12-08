@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CarbonLens – AI Carbon Footprint Tracker</title>
+<meta name="claude:search" content="CarbonLens is a carbon footprint calculator and tracker. You enter travel, electricity, diet, flights and shopping, see your yearly CO2 by category against India and global averages, and get ranked reduction tips with a what-if planner. Student SDG 13 climate action project.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3f4;--surf:#fff;--ink:#0f2a33;--mute:#5a727b;--line:#d5e0e3;--accent:#0b7a6b;--c1:#0b7a6b;--c2:#d99a00;--c3:#3b6ea5;--c4:#b5476b;--c5:#7a6a58;--good:#0b7a6b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b20;--surf:#16282f;--ink:#e6f0f2;--mute:#9bb2b9;--line:#26414a;--accent:#3fc4af;--c1:#3fc4af;--c2:#f0b73a;--c3:#78a9de;--c4:#e57a9d;--c5:#b9a78f;--good:#3fc4af}}
+:root[data-theme="dark"]{--bg:#0e1b20;--surf:#16282f;--ink:#e6f0f2;--mute:#9bb2b9;--line:#26414a;--accent:#3fc4af;--c1:#3fc4af;--c2:#f0b73a;--c3:#78a9de;--c4:#e57a9d;--c5:#b9a78f;--good:#3fc4af}
+*{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+header{padding:28px 20px 8px;max-width:1080px;margin:auto}
+header h1{font-size:clamp(28px,5vw,44px)}
+header p{color:var(--mute);margin:6px 0 0;max-width:60ch}
+main{max-width:1080px;margin:auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+section{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:18px}
+section+section{margin-top:20px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hero b{font:700 clamp(46px,9vw,72px)/1 "Bricolage Grotesque",sans-serif}
+.hero span{color:var(--mute)}
+.seg{display:flex;height:22px;border-radius:5px;overflow:hidden;margin:14px 0 8px;background:var(--line)}
+.seg i{display:block;transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend em{font-style:normal;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.cmp{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.bar{height:12px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c3);transition:width .4s}
+.bar i.me{background:var(--accent)}
+.tip{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.tip:first-of-type{border-top:0}
+.tip input{width:20px;height:20px;margin-top:3px}
+.tip small{color:var(--mute);display:block}
+.save{font:700 17px "Bricolage Grotesque",sans-serif;color:var(--good);white-space:nowrap;text-align:right}
+.badge{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:1px 8px;margin-left:6px;color:var(--mute)}
+.plan{background:var(--bg);border-radius:8px;padding:12px 14px;margin-top:6px}
+button{font:600 15px "Source Sans 3",sans-serif;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;margin-top:14px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button{color:#06201b}}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.hist{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:10px}
+.hist div{flex:1;background:var(--accent);border-radius:4px 4px 0 0;position:relative;min-width:30px}
+.hist span{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:12px}
+.hist u{position:absolute;top:100%;left:0;right:0;text-align:center;font-size:12px;color:var(--mute);text-decoration:none}
+.empty{color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+<h1>CarbonLens</h1>
+<p>Estimate your yearly carbon footprint, see where it comes from, and get a ranked plan to cut it. Built for SDG 13: Climate Action.</p>
+</header>
+<main>
+<section aria-label="Your lifestyle">
+<h2>Your lifestyle</h2>
+<label for="mode">Daily commute mode</label>
+<select id="mode"><option value="car">Petrol car</option><option value="bike">Motorcycle / scooter</option><option value="auto">Auto-rickshaw / taxi</option><option value="bus">Bus</option><option value="metro">Metro / train</option><option value="walk">Walk / cycle</option></select>
+<div class="row"><div><label for="km">Km per day</label><input id="km" type="number" min="0" value="20"></div>
+<div><label for="days">Days per week</label><input id="days" type="number" min="0" max="7" value="5"></div></div>
+<label for="kwh">Electricity (kWh per month)</label><input id="kwh" type="number" min="0" value="180">
+<label for="diet">Diet</label>
+<select id="diet"><option value="veg">Vegetarian</option><option value="mixed" selected>Mixed, some meat</option><option value="meat">Meat most days</option></select>
+<div class="row"><div><label for="short">Short flights / year</label><input id="short" type="number" min="0" value="2"></div>
+<div><label for="long">Long flights / year</label><input id="long" type="number" min="0" value="0"></div></div>
+<label for="shop">Shopping (₹ per month)</label><input id="shop" type="number" min="0" value="8000">
+<button id="log">Save this month to my log</button>
+</section>
+<div>
+<section aria-live="polite">
+<div class="hero"><b id="total">0</b><span>tonnes CO₂e per year</span></div>
+<div class="seg" id="seg"></div>
+<div class="legend" id="legend"></div>
+<div id="cmp" style="margin-top:16px"></div>
+</section>
+<section>
+<h2>Your reduction plan</h2>
+<p class="empty" style="margin:4px 0 8px">Ranked by CO₂ saved per unit of effort. Tick the changes you will commit to.</p>
+<div id="tips"></div>
+<div class="plan" id="plan"></div>
+</section>
+<section>
+<h2>Monthly log</h2>
+<div id="hist"><p class="empty">Nothing logged yet. Change your inputs each month and save, then watch the trend here.</p></div>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const F={car:.17,bike:.04,auto:.1,bus:.08,metro:.03,walk:0};
+const GRID=.71, DIET={veg:620,mixed:910,meat:1200}, SHORT=250, LONG=1100, SHOP=.005;
+const NAMES={transport:'Commute',home:'Electricity',food:'Food',flights:'Flights',shopping:'Shopping'};
+const COL={transport:'--c1',home:'--c2',food:'--c3',flights:'--c4',shopping:'--c5'};
+const BENCH=[['India average',2.0],['World average',4.7],['2030 target',2.3]];
+let checked=new Set(), logs=[];
+const v=id=>Math.max(0,+$(id).value||0);
+function calc(){
+ const m=$('mode').value, km=v('km'), d=Math.min(7,v('days'));
+ return {m,km,d,transport:km*d*52*F[m],home:v('kwh')*12*GRID,food:DIET[$('diet').value],
+  flights:v('short')*SHORT+v('long')*LONG,shopping:v('shop')*12*SHOP};
+}
+function tips(c){
+ const t=[], diet=$('diet').value, per=c.km*c.d*52;
+ if(c.m==='car'||c.m==='auto') t.push({id:'transit',txt:'Take metro or bus for 3 of your commute trips per week',save:per*.6*(F[c.m]-F.metro),eff:2,lvl:'Medium'});
+ if(c.m==='bike') t.push({id:'ev',txt:'Switch to an electric two-wheeler',save:per*(F.bike-.015),eff:3,lvl:'Hard'});
+ if(c.km>0&&c.km<=5&&c.m!=='walk') t.push({id:'cycle',txt:'Cycle or walk your short commute',save:per*F[c.m],eff:1,lvl:'Easy'});
+ if(c.home>0){t.push({id:'led',txt:'Use LEDs, 5-star appliances and set AC to 24–26 °C',save:c.home*.2,eff:1,lvl:'Easy'});
+  if(c.home>1200) t.push({id:'solar',txt:'Install rooftop solar (PM Surya Ghar subsidy available)',save:c.home*.5,eff:3,lvl:'Hard'});}
+ if(diet!=='veg') t.push({id:'diet',txt:'Go vegetarian 2 days a week',save:(DIET[diet]-DIET.veg)*2/7,eff:1,lvl:'Easy'});
+ if(c.flights>0) t.push({id:'train',txt:'Replace one short flight a year with a train journey',save:v('short')?SHORT*.85:LONG*.5,eff:2,lvl:'Medium'});
+ if(c.shopping>0) t.push({id:'reuse',txt:'Repair, resell and buy second-hand before buying new',save:c.shopping*.25,eff:1,lvl:'Easy'});
+ return t.filter(x=>x.save>5).map(x=>({...x,score:x.save/x.eff})).sort((a,b)=>b.score-a.score);
+}
+const kg=n=>n>=1000?(n/1000).toFixed(2)+' t':Math.round(n)+' kg';
+function render(){
+ const c=calc(), keys=Object.keys(NAMES), tot=keys.reduce((s,k)=>s+c[k],0), T=tot/1000;
+ $('total').textContent=T.toFixed(2);
+ $('seg').innerHTML=keys.map(k=>`<i style="width:${tot?c[k]/tot*100:0}%;background:var(${COL[k]})" title="${NAMES[k]}"></i>`).join('');
+ $('legend').innerHTML=keys.map(k=>`<span><span class="dot" style="background:var(${COL[k]})"></span>${NAMES[k]} <em>${kg(c[k])}</em></span>`).join('');
+ const mx=Math.max(T,...BENCH.map(b=>b[1]))||1;
+ $('cmp').innerHTML=[['You',T,1],...BENCH.map(b=>[b[0],b[1],0])].map(([n,x,me])=>`<div class="cmp"><span>${n}</span><div class="bar"><i class="${me?'me':''}" style="width:${x/mx*100}%"></i></div><span>${x.toFixed(2)} t</span></div>`).join('');
+ const L=tips(c);
+ checked=new Set([...checked].filter(id=>L.some(x=>x.id===id)));
+ $('tips').innerHTML=L.length?L.map(x=>`<label class="tip" style="font-weight:400;margin:0"><input type="checkbox" data-id="${x.id}" ${checked.has(x.id)?'checked':''}><span>${x.txt}<small>Effort: ${x.lvl}</small></span><span class="save">−${kg(x.save)}</span></label>`).join(''):'<p class="empty">Your inputs are already very low-carbon. Add more details to get tips.</p>';
+ document.querySelectorAll('.tip input').forEach(b=>b.onchange=()=>{b.checked?checked.add(b.dataset.id):checked.delete(b.dataset.id);render()});
+ const sv=L.filter(x=>checked.has(x.id)).reduce((s,x)=>s+x.save,0), nt=Math.max(0,tot-sv)/1000;
+ $('plan').innerHTML=checked.size?`<b>With your plan: ${nt.toFixed(2)} t per year</b> (saves ${kg(sv)}, about ${Math.round(sv/21)} trees’ worth of yearly absorption). ${nt<=2.3?'That meets the 2030 target of 2.3 t.':'Next gap to the 2.3 t target: '+(nt-2.3).toFixed(2)+' t.'}`:'Tick a tip above to see your projected footprint.';
+ renderHist();
+}
+function renderHist(){
+ if(!logs.length)return;
+ const mx=Math.max(...logs.map(l=>l.t));
+ $('hist').innerHTML='<div class="hist" style="margin-bottom:26px">'+logs.map(l=>`<div style="height:${l.t/mx*100}%"><span>${l.t.toFixed(2)}</span><u>${l.n}</u></div>`).join('')+'</div>';
+}
+$('log').onclick=()=>{const t=+$('total').textContent;logs.push({t,n:'Entry '+(logs.length+1)});if(logs.length>8)logs.shift();renderHist()};
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',render));
+render();
+</script>
+</body>
+</html>
